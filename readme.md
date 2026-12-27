@@ -20,6 +20,20 @@ I deployed a static website using a private Amazon S3 bucket in **AWS Canada (Ce
 > [!NOTE]
 > **Verified result** — [as2-a.ca](https://as2-a.ca/) returned HTTP 200 over HTTPS, CloudFront served cached content, direct anonymous S3 access was denied, and both `/` and `/home` returned version 8.0 after deployment.
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Tools Used](#tools-used)
+- [Infrastructure](#infrastructure)
+- [CI/CD Pipeline](#cicd-pipeline)
+- [Watch the Automated Deployment Demo](#watch-the-automated-deployment-demo)
+- [Security](#security)
+- [Verification](#verification)
+- [What I Learned](#what-i-learned)
+- [Challenges Solved](#challenges-solved)
+- [Scope](#scope)
+
 ## Architecture
 
 ![Website delivery through Route 53, ACM and CloudFront to private S3, with GitHub Actions using OIDC to deploy content and invalidate caches](architecture-cdn.png)
@@ -77,11 +91,15 @@ Deployment configuration is supplied through GitHub Actions repository variables
 > [!NOTE]
 > **OIDC authentication** — The workflow requests `id-token: write` and `contents: read`. GitHub Actions assumes an IAM role through OIDC and receives temporary STS credentials, so the workflow does not require long-lived AWS access keys.
 
+<br>
+
 ## Watch the Automated Deployment Demo
 
 https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 
 > **Verified deployment:** The job completed successfully in approximately **10 seconds**, including AWS authentication, S3 uploads and submission of the invalidation request. Cache propagation occurs separately.
+
+<br>
 
 ## Security
 
@@ -102,11 +120,15 @@ https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 | Security headers | The live HTTPS response contained all five configured security headers. |
 | URL rewriting | Both `/` and `/home` returned version 8.0 after deployment. |
 
+<br>
+
 ### CDN caching and security headers
 
 ![Live curl response showing HTTP 200, CloudFront cache hit, cached object age and security headers](screenshots/cloudfront-verification.png)
 
 > **Verified:** HTTPS returned **HTTP/2 200**, CloudFront reported `Hit from cloudfront` with a cache age of 342 seconds, and all five configured security headers were present.
+
+<br>
 
 ### Private S3 origin
 
@@ -114,11 +136,15 @@ https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 
 > **Verified:** Direct anonymous S3 object access returned **AccessDenied**, while the website remained accessible through CloudFront over HTTPS.
 
+<br>
+
 ### Lambda@Edge URL rewriting
 
 ![Curl requests to the root and home paths both returning version 8.0](screenshots/lambda-edge-verification.png)
 
 > **Verified:** The origin-request function rewrites `/home` to `/index.html`. Both `/` and `/home` returned **version 8.0** after deployment and cache invalidation.
+
+<br>
 
 ## What I Learned
 
