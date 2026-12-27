@@ -54,7 +54,8 @@ The architecture separates website delivery from deployment. Visitors retrieve c
 | Default root object | `index.html` |
 | Edge processing | Lambda@Edge (origin request), CloudFront Function (viewer response) |
 
-I initially used S3 static website hosting with public object access, then migrated to the S3 REST endpoint with OAC so CloudFront could retrieve objects without exposing the bucket publicly.
+> [!IMPORTANT]
+> **Origin security** — I initially used public S3 static website hosting, then migrated to a private S3 REST origin with OAC. CloudFront signs its requests to S3, allowing the website to remain public without exposing the bucket objects to anonymous direct access.
 
 ## CI/CD Pipeline
 
@@ -73,11 +74,14 @@ Deployment configuration is supplied through GitHub Actions repository variables
 | `S3_BUCKET_NAME` | Destination bucket |
 | `CLOUDFRONT_DISTRIBUTION_ID` | Distribution to invalidate |
 
-The workflow requests `id-token: write` for OIDC authentication and `contents: read` for repository access. It does not require static AWS access keys.
+> [!NOTE]
+> **OIDC authentication** — The workflow requests `id-token: write` and `contents: read`. GitHub Actions assumes an IAM role through OIDC and receives temporary STS credentials, so the workflow does not require long-lived AWS access keys.
 
-[Watch the automated deployment demo](screenshots/automated-deployment-demo.mov)
+## Watch the Automated Deployment Demo
 
-*The recorded deployment job completed successfully in approximately 10 seconds, including AWS authentication, S3 uploads and submission of the invalidation request. Cache propagation occurs separately.*
+https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
+
+> **Verified deployment:** The job completed successfully in approximately **10 seconds**, including AWS authentication, S3 uploads and submission of the invalidation request. Cache propagation occurs separately.
 
 ## Security
 
@@ -102,19 +106,19 @@ The workflow requests `id-token: write` for OIDC authentication and `contents: r
 
 ![Live curl response showing HTTP 200, CloudFront cache hit, cached object age and security headers](screenshots/cloudfront-verification.png)
 
-*The live response confirms HTTPS, cached content and security headers.*
+> **Verified:** HTTPS returned **HTTP/2 200**, CloudFront reported `Hit from cloudfront` with a cache age of 342 seconds, and all five configured security headers were present.
 
 ### Private S3 origin
 
 ![Direct anonymous S3 object access returning AccessDenied](screenshots/s3-private-origin.png)
 
-*The same website remains accessible through CloudFront while direct anonymous S3 object access is denied.*
+> **Verified:** Direct anonymous S3 object access returned **AccessDenied**, while the website remained accessible through CloudFront over HTTPS.
 
 ### Lambda@Edge URL rewriting
 
 ![Curl requests to the root and home paths both returning version 8.0](screenshots/lambda-edge-verification.png)
 
-*The origin-request function rewrites `/home` to `/index.html`. Both paths returned the updated website after cache invalidation.*
+> **Verified:** The origin-request function rewrites `/home` to `/index.html`. Both `/` and `/home` returned **version 8.0** after deployment and cache invalidation.
 
 ## What I Learned
 
@@ -129,7 +133,8 @@ The workflow requests `id-token: write` for OIDC authentication and `contents: r
 
 After uploading version 4.0 to S3, the custom domain continued returning version 2.0. Direct S3 requests returned the updated object, which helped isolate the issue to CloudFront caching rather than the upload.
 
-I tested cache invalidation, observed subsequent cache misses and hits, and added automatic invalidation to the deployment workflow. The workflow now explicitly invalidates the rewritten URL as well as the HTML objects.
+> [!TIP]
+> **Cache invalidation** — Updating an S3 object does not automatically invalidate CloudFront’s cached response. After testing cache misses and hits, I automated invalidation of the affected paths, including the rewritten URL. Updated content can be retrieved after invalidation completes.
 
 ### GitHub Actions could not assume the IAM role
 
