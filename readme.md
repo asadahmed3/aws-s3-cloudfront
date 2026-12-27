@@ -1,4 +1,4 @@
-# AWS Static Website with CloudFront & CI/CD
+# AWS S3 & CloudFront - Secure Static Website with CI/CD
 
 ![Amazon S3](https://img.shields.io/badge/Amazon%20S3-3F8624?style=flat-square&logo=amazons3&logoColor=white)
 ![Amazon CloudFront](https://img.shields.io/badge/Amazon%20CloudFront-7551A8?style=flat-square)
