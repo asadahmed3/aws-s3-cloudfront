@@ -14,6 +14,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET_NAME }}
+      DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -28,13 +32,11 @@ jobs:
 
       - name: Deploy website to S3
         run: |
-          aws s3 cp index.html s3://as3-static-website-asad/index.html
-          aws s3 cp error.html s3://as3-static-website-asad/error.html
+          aws s3 cp index.html "s3://$S3_BUCKET/index.html"
+          aws s3 cp error.html "s3://$S3_BUCKET/error.html"
 
       - name: Invalidate CloudFront cache
-        env:
-          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION_ID" \
-            --paths "/" "/index.html" "/error.html"
+            --paths "/" "/index.html" "/error.html" "/home"
