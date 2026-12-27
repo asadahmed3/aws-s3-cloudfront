@@ -18,7 +18,7 @@ I deployed a static website using a private Amazon S3 bucket in **AWS Canada (Ce
 - Implemented security headers and URL rewriting at the CDN edge.
 
 > [!NOTE]
-> **Verified result** — [as2-a.ca](https://as2-a.ca/) returned HTTP 200 over HTTPS, CloudFront served cached content, direct anonymous S3 access was denied, and both `/` and `/home` returned version 8.0 after deployment.
+> **Verified result** - [as2-a.ca](https://as2-a.ca/) returned HTTP 200 over HTTPS, CloudFront served cached content, direct anonymous S3 access was denied, and both `/` and `/home` returned version 8.0 after deployment.
 
 ## Table of Contents
 
@@ -69,7 +69,7 @@ The architecture separates website delivery from deployment. Visitors retrieve c
 | Edge processing | Lambda@Edge (origin request), CloudFront Function (viewer response) |
 
 > [!IMPORTANT]
-> **Origin security** — I initially used public S3 static website hosting, then migrated to a private S3 REST origin with OAC. CloudFront signs its requests to S3, allowing the website to remain public without exposing the bucket objects to anonymous direct access.
+> **Origin security** - I initially used public S3 static website hosting, then migrated to a private S3 REST origin with OAC. CloudFront signs its requests to S3, allowing the website to remain public without exposing the bucket objects to anonymous direct access.
 
 ## CI/CD Pipeline
 
@@ -89,7 +89,7 @@ Deployment configuration is supplied through GitHub Actions repository variables
 | `CLOUDFRONT_DISTRIBUTION_ID` | Distribution to invalidate |
 
 > [!NOTE]
-> **OIDC authentication** — The workflow requests `id-token: write` and `contents: read`. GitHub Actions assumes an IAM role through OIDC and receives temporary STS credentials, so the workflow does not require long-lived AWS access keys.
+> **OIDC authentication** - The workflow requests `id-token: write` and `contents: read`. GitHub Actions assumes an IAM role through OIDC and receives temporary STS credentials, so the workflow does not require long-lived AWS access keys.
 
 <br>
 
@@ -103,11 +103,11 @@ https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 
 ## Security
 
-- **Private origin** — S3 public access is blocked, and OAC allows the CloudFront distribution to retrieve objects.
-- **HTTPS** — ACM provides the TLS certificate for the custom domain.
-- **Federated access** — GitHub Actions assumes an IAM role using temporary AWS credentials through OIDC.
-- **Encryption at rest** — S3 responses showed server-side AES-256 encryption.
-- **Edge security headers** — A CloudFront Function adds Content-Security-Policy (CSP), Strict-Transport-Security (HSTS), X-Content-Type-Options, X-Frame-Options and Referrer-Policy to successful website responses.
+- **Private origin** - S3 public access is blocked, and OAC allows the CloudFront distribution to retrieve objects.
+- **HTTPS** - ACM provides the TLS certificate for the custom domain.
+- **Federated access** - GitHub Actions assumes an IAM role using temporary AWS credentials through OIDC.
+- **Encryption at rest** - S3 responses showed server-side AES-256 encryption.
+- **Edge security headers** - A CloudFront Function adds Content-Security-Policy (CSP), Strict-Transport-Security (HSTS), X-Content-Type-Options, X-Frame-Options and Referrer-Policy to successful website responses.
 
 ## Verification
 
@@ -148,10 +148,10 @@ https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 
 ## What I Learned
 
-- **CDN caching** — CloudFront caches responses at its edge infrastructure, independently of my laptop. Updating an S3 object does not immediately replace a cached response.
-- **OIDC federation** — GitHub Actions exchanges an identity token for temporary AWS credentials. The IAM role trust policy controls who can assume the role, while its permissions policy controls what the deployment can do.
-- **Origin Access Control** — A public website can be served through CloudFront without making the S3 origin public.
-- **Edge computing** — Lambda@Edge can change the origin request path, while CloudFront Functions can modify response headers.
+- **CDN caching** - CloudFront caches responses at its edge infrastructure, independently of my laptop. Updating an S3 object does not immediately replace a cached response.
+- **OIDC federation** - GitHub Actions exchanges an identity token for temporary AWS credentials. The IAM role trust policy controls who can assume the role, while its permissions policy controls what the deployment can do.
+- **Origin Access Control** - A public website can be served through CloudFront without making the S3 origin public.
+- **Edge computing** - Lambda@Edge can change the origin request path, while CloudFront Functions can modify response headers.
 
 ## Challenges Solved
 
@@ -160,7 +160,7 @@ https://github.com/user-attachments/assets/bc48cb12-0d26-4804-8e95-5bc5c25f78f2
 After uploading version 4.0 to S3, the custom domain continued returning version 2.0. Direct S3 requests returned the updated object, which helped isolate the issue to CloudFront caching rather than the upload.
 
 > [!TIP]
-> **Cache invalidation** — Updating an S3 object does not automatically invalidate CloudFront’s cached response. After testing cache misses and hits, I automated invalidation of the affected paths, including the rewritten URL. Updated content can be retrieved after invalidation completes.
+> **Cache invalidation** - Updating an S3 object does not automatically invalidate CloudFront’s cached response. After testing cache misses and hits, I automated invalidation of the affected paths, including the rewritten URL. Updated content can be retrieved after invalidation completes.
 
 ### GitHub Actions could not assume the IAM role
 
